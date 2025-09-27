@@ -1,0 +1,40 @@
+# StyleGAN Face Generation - Docker Compose
+# =========================================
+
+version: '3.8'
+
+services:
+  stylegan-app:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./generated_faces:/app/generated_faces
+      - ./interpolations:/app/interpolations
+      - ./logs:/app/logs
+      - ./faces.db:/app/faces.db
+    environment:
+      - PYTHONUNBUFFERED=1
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: Add a database service if needed
+  # postgres:
+  #   image: postgres:13
+  #   environment:
+  #     POSTGRES_DB: stylegan
+  #     POSTGRES_USER: stylegan
+  #     POSTGRES_PASSWORD: stylegan123
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   postgres_data:
